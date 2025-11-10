@@ -1,0 +1,120 @@
+<div class="container">
+  <div class="card">
+    <div class="card-header">
+      <h2>Items Management</h2>
+      <p class="subtitle">Manage your items in real-time. Changes are instantly synchronized across all users.</p>
+    </div>
+
+    <div class="card-body">
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading items...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="error && !isLoading" class="error-state">
+        <div class="error-icon">⚠️</div>
+        <p>{{ error }}</p>
+        <button (click)="retry()" class="btn btn-primary">Retry Connection</button>
+      </div>
+
+      <!-- Main Content -->
+      <div *ngIf="!isLoading && !error" class="content">
+        <!-- Add new item form -->
+        <div class="add-item-section">
+          <h3>Add New Item</h3>
+          <div class="add-item-form">
+            <input
+              type="text"
+              [(ngModel)]="newItemDescription"
+              placeholder="Enter item description..."
+              (keyup.enter)="addItem()"
+              class="form-input"
+              maxlength="100"
+              aria-label="Item description">
+            <button
+              (click)="addItem()"
+              class="btn btn-primary"
+              [disabled]="!newItemDescription.trim()"
+              aria-label="Add item">
+              <span class="btn-icon">+</span>
+              Add Item
+            </button>
+          </div>
+        </div>
+
+        <!-- Items table -->
+        <div class="table-section">
+          <h3>Items List ({{ items.length }} items)</h3>
+          <div class="table-container">
+            <table class="items-table" aria-label="Items list">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let item of items; trackBy: trackByItemId"
+                  [class.disabled]="item.status === 'DISABLED'"
+                  [attr.aria-disabled]="item.status === 'DISABLED'">
+                  <td class="item-id">{{ item.id }}</td>
+                  <td class="item-description">{{ item.description }}</td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.status-enabled]="item.status === 'ENABLED'"
+                      [class.status-disabled]="item.status === 'DISABLED'"
+                      [attr.aria-label]="'Status: ' + item.status">
+                      {{ item.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      (click)="sendUpdate(item)"
+                      [disabled]="item.status === 'DISABLED'"
+                      class="btn btn-action"
+                      [class.btn-enabled]="item.status === 'ENABLED'"
+                      [class.btn-disabled]="item.status === 'DISABLED'"
+                      [attr.aria-label]="item.status === 'ENABLED' ? 'Send and disable item' : 'Item is disabled'">
+                      <span class="btn-text">
+                        {{ item.status === 'ENABLED' ? 'Send' : 'Disabled' }}
+                      </span>
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="items.length === 0">
+                  <td colspan="4" class="no-items-message">
+                    <div class="empty-state">
+                      <div class="empty-icon">📝</div>
+                      <p>No items found</p>
+                      <p class="empty-subtitle">Add your first item using the form above</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Information Section -->
+        <div class="info-section">
+          <div class="info-card">
+            <h4>How it works</h4>
+            <ul>
+              <li>💡 Click "Send" to disable an item - this action will be visible to all users instantly</li>
+              <li>🔄 Real-time updates are powered by Server-Sent Events (SSE)</li>
+              <li>👥 Open multiple browser windows to see real-time synchronization</li>
+              <li>✅ Green status means the item is active and can be sent</li>
+              <li>❌ Red status means the item has been disabled</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
